@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>STORE TV — Les grands matchs en direct &amp; VOD</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060b1a'/%3E%3Cpath d='M18 19c0-5.2 5.4-8.5 10-6l21 11.5c4.8 2.6 4.8 9.4 0 12L28 48c-4.6 2.5-10-.8-10-6v-6.5l18-5.5-18-5.5V19z' fill='none' stroke='%2338bdf8' stroke-width='5.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F8FC;
+      --surface: #FFFFFF;
+      --ink: #0B132B;
+      --muted: #5B6472;
+      --line: #E5E7EB;
+      --blue: #0A6CFF;
+      --blue-d: #0652C4;
+      --indigo: #6366F1;
+      --amber: #F97316;
+      --wa: #16A34A;
+      --wa-d: #15803D;
+      --radius: 18px;
+      color-scheme: light;
+    }
+    html.dark {
+      --bg: #0B1120;
+      --surface: #111827;
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --line: #1E293B;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body {
+      margin: 0;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* Sticky Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 70px; flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.2rem;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: #060b1a; border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(10, 108, 255, 0.25);
+    }
+    .brand b { color: var(--blue); }
+
+    nav { display: flex; gap: 18px; font-size: 0.92rem; font-weight: 500; }
+    nav a { color: var(--muted); text-decoration: none; transition: color .15s; }
+    nav a:hover { color: var(--blue); }
+
+    .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, textarea, button { font: inherit; }
+    .pill-sel {
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface); color: var(--ink);
+      padding: 7px 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 7px 10px; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 999px; border: 1px solid transparent;
+      padding: 0.65rem 1.25rem; font-weight: 600; font-size: 0.92rem;
+      text-decoration: none; cursor: pointer; transition: .18s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-dark { background: #0B132B; color: #fff; }
+    html.dark .btn-dark { background: #F8FAFC; color: #0B132B; }
+    .btn-primary { background: linear-gradient(135deg, var(--amber), var(--indigo)); color: #fff; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: var(--wa-d); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-sm { padding: 0.48rem 0.95rem; font-size: 0.85rem; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 76px 0 68px;
+      background: linear-gradient(90deg, var(--bg) 38%, rgba(11,19,43,0.12) 100%);
+    }
+    .hero-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; z-index: 0; opacity: 0.92;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 44%, color-mix(in srgb, var(--bg) 15%, transparent) 100%);
+    }
+    [dir="rtl"] .hero-scrim {
+      background: linear-gradient(270deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 44%, color-mix(in srgb, var(--bg) 15%, transparent) 100%);
+    }
+    .hero-inner { position: relative; z-index: 2; max-width: 600px; }
+    .hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 1.06; margin: 0 0 12px; letter-spacing: -0.03em; }
+    .hero h2 {
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem); margin: 0 0 14px;
+      background: linear-gradient(90deg, var(--amber), var(--indigo));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 1.04rem; margin: 0 0 24px; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-trust { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 22px; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+    /* Sections */
+    section { padding: 52px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 28px; }
+    .sec-head h2 { font-size: clamp(1.65rem, 3.2vw, 2.4rem); margin: 0 0 6px; letter-spacing: -0.02em; }
+    .grad { background: linear-gradient(90deg, var(--amber), var(--indigo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sec-head p { margin: 0; color: var(--muted); }
+
+    /* Category Cards */
+    .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .cat {
+      position: relative; height: 190px; border-radius: 18px; overflow: hidden;
+      border: 2px solid transparent; background: #0B132B;
+    }
+    .cat img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+    .cat:hover img { transform: scale(1.06); }
+    .cat-ov {
+      position: absolute; inset: 0; padding: 16px;
+      background: linear-gradient(180deg, transparent 25%, rgba(6,11,26,0.92) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; color: #fff;
+    }
+    .cat-ov b { font-size: 1.05rem; }
+    .cat-ov span { font-size: 0.82rem; color: #CBD5E1; }
+
+    /* Trending Posters */
+    .trend-title { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; margin: 38px 0 16px; }
+    .trend-title::before { content: ""; width: 5px; height: 24px; border-radius: 4px; background: linear-gradient(180deg, var(--amber), var(--indigo)); }
+    .posters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .poster { aspect-ratio: 3/4; border-radius: 16px; overflow: hidden; background: #0B132B; }
+    .poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .poster:hover img { transform: scale(1.05); }
+
+    /* Pricing Cards */
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+    .plan {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 6px 24px rgba(11, 19, 43, 0.04);
+    }
+    .plan.featured { border: 2px solid var(--indigo); box-shadow: 0 16px 40px rgba(99, 102, 241, 0.16); }
+    .plan-img { position: relative; height: 130px; overflow: hidden; }
+    .plan-img img { width: 100%; height: 100%; object-fit: cover; }
+    .plan-img::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, var(--surface) 100%);
+    }
+    .plan-body { padding: 0 18px 20px; display: flex; flex-direction: column; flex: 1; }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .plan-top h3 { margin: 0; font-size: 1.25rem; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff;
+      background: linear-gradient(90deg, var(--amber), var(--indigo));
+    }
+    .price-pill {
+      background: color-mix(in srgb, var(--indigo) 10%, var(--surface));
+      border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 1.25rem; color: var(--indigo);
+      margin-bottom: 10px;
+    }
+    .price-pill small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+    .plan ul { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 8px; font-size: 0.88rem; flex: 1; }
+    .plan li::before { content: "✓ "; color: var(--blue); font-weight: 800; }
+
+    /* Devices */
+    .devices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+    .dev {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px 10px; text-align: center; font-size: 0.88rem;
+    }
+    .dev b { display: block; margin-top: 6px; }
+    .dev span { font-size: 0.76rem; color: var(--muted); }
+
+    /* Compare Table */
+    .table-wrap {
+      overflow-x: auto; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: 0 6px 24px rgba(11,19,43,0.04);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 0.92rem; }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: center; }
+    th:first-child, td:first-child { text-align: start; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .col-max { background: color-mix(in srgb, var(--indigo) 8%, var(--surface)); }
+    .check { color: var(--blue); font-weight: 800; font-size: 1.05rem; }
+
+    /* Configurator */
+    .cfg { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px; align-items: start; }
+    .cfg-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 24px;
+    }
+    .step-lbl { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 14px 0 8px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--amber), var(--indigo));
+      color: #fff; font-size: 0.78rem; display: grid; place-items: center;
+    }
+    .opt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .opt-grid.two { grid-template-columns: repeat(2, 1fr); }
+    .opt {
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 8px;
+      background: var(--surface); color: var(--ink); cursor: pointer; text-align: center; font-size: 0.85rem;
+    }
+    .opt.active { border-color: var(--indigo); background: color-mix(in srgb, var(--indigo) 10%, var(--surface)); }
+    .total-box {
+      margin-top: 18px; padding: 14px 16px; border-radius: 14px;
+      background: var(--bg); border: 1px dashed var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .total-val { font-size: 1.5rem; font-weight: 800; color: var(--blue); }
+
+    /* Floating WhatsApp */
+    .wa-float {
+      position: fixed; inset-inline-end: 20px; bottom: 20px; z-index: 45;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--wa); color: #fff; text-decoration: none;
+      display: grid; place-items: center; font-size: 1.55rem;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.4);
+    }
+
+    /* Hidden Admin Modal */
+    #adm {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(11, 19, 43, 0.6); display: none;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    #adm.on { display: flex; }
+    .adm-box {
+      background: var(--surface); color: var(--ink); border-radius: 20px; padding: 24px;
+      width: min(560px, 100%); max-height: 86vh; overflow: auto;
+    }
+    .adm-box input {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 10px; background: var(--bg); color: var(--ink);
+    }
+
+    footer { border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: 0.88rem; }
+    .foot-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 980px) {
+      .cats, .plans { grid-template-columns: repeat(2, 1fr); }
+      .posters { grid-template-columns: repeat(3, 1fr); }
+      .devices { grid-template-columns: repeat(3, 1fr); }
+      .cfg { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav { display: none; }
+      .cats, .plans { grid-template-columns: 1fr; }
+      .posters { grid-template-columns: repeat(2, 1fr); }
+      .devices { grid-template-columns: repeat(2, 1fr); }
+      .opt-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container bar">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <path d="M18 19c0-5.2 5.4-8.5 10-6l21 11.5c4.8 2.6 4.8 9.4 0 12L28 48c-4.6 2.5-10-.8-10-6v-6.5l18-5.5-18-5.5V19z" stroke="#38bdf8" stroke-width="5.5" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>STORE<b>TV</b></span>
+    </a>
+    <nav>
+      <a href="#formules" data-i="navPlans">Formules</a>
+      <a href="#tarifs" data-i="navPrices">Tarifs</a>
+      <a href="#appareils" data-i="navDev">Appareils</a>
+      <a href="#configurateur" data-i="navCfg">Configurateur</a>
+    </nav>
+    <div class="tools">
+      <select class="pill-sel" id="langSel" aria-label="Langue">
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+        <option value="ar">العربية</option>
+      </select>
+      <select class="pill-sel" id="currSel" aria-label="Devise">
+        <option value="MAD">MAD</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+      </select>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Thème">☀️</button>
+      <a class="btn btn-dark btn-sm" href="#tarifs" data-i="btnStart">Commencer</a>
+      <a class="btn btn-wa btn-sm" id="trialTop" target="_blank" rel="noopener noreferrer" data-i="btnTrial">Essai gratuit 24h</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <img class="hero-bg" src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1600&q=80" alt="Sport en direct">
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <h1 id="heroTitle" data-i="heroH1">Les grands matchs en direct.</h1>
+        <h2 data-i="heroH2">Vos films et séries à la demande.</h2>
+        <p data-i="heroSub">Avec STORE TV, retrouvez vos chaînes, films et séries sur Smart TV, téléphone, ordinateur ou box Android. Commande directe et rapide sur WhatsApp.</p>
+        <div class="hero-cta">
+          <a class="btn btn-dark" href="#tarifs" data-i="ctaOffers">Voir les offres →</a>
+          <a class="btn btn-outline" id="trialHero" target="_blank" rel="noopener noreferrer" data-i="ctaTrial">Essai gratuit 24h</a>
+        </div>
+        <div class="hero-trust">
+          <span data-i="tr1">⚡ Installation rapide</span>
+          <span data-i="tr2">📺 Multi-appareils</span>
+          <span data-i="tr3">💬 Support WhatsApp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories & Trending -->
+  <section id="formules">
+    <div class="container">
+      <div class="cats">
+        <div class="cat">
+          <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80" alt="Sport">
+          <div class="cat-ov"><b data-i="c1">Sport en direct</b><span data-i="c1s">Matchs et grands événements en direct.</span></div>
+        </div>
+        <div class="cat">
+          <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80" alt="Films">
+          <div class="cat-ov"><b data-i="c2">Films &amp; séries</b><span data-i="c2s">Films, séries et docs à la demande.</span></div>
+        </div>
+        <div class="cat">
+          <img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80" alt="Jeunesse">
+          <div class="cat-ov"><b data-i="c3">Jeunesse &amp; anime</b><span data-i="c3s">Dessins animés et anime pour tous.</span></div>
+        </div>
+        <div class="cat">
+          <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80" alt="Monde">
+          <div class="cat-ov"><b data-i="c4">Chaînes du monde</b><span data-i="c4s">France, monde arabe et international.</span></div>
+        </div>
+      </div>
+
+      <div class="trend-title" data-i="trendTitle">Les plus regardés</div>
+      <div class="posters">
+        <div class="poster"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80" alt="Cinéma"></div>
+        <div class="poster"><img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=600&q=80" alt="Sport"></div>
+        <div class="poster"><img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80" alt="Football"></div>
+        <div class="poster"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80" alt="Sci-Fi"></div>
+        <div class="poster"><img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=600&q=80" alt="Série"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="tarifs">
+    <div class="container">
+      <div class="sec-head">
+        <h2 data-i="plansTitle">Choisissez <span class="grad">l'abonnement IPTV</span> qui vous convient</h2>
+        <p data-i="plansSub">Des milliers de chaînes TV, films &amp; séries, activation rapide via WhatsApp.</p>
+      </div>
+      <div class="plans" id="plansGrid"></div>
+    </div>
+  </section>
+
+  <!-- Devices -->
+  <section id="appareils">
+    <div class="container">
+      <div class="devices">
+        <div class="dev">📺<b>Smart TV</b><span>Samsung, LG, Android</span></div>
+        <div class="dev">📱<b>Téléphone</b><span>iPhone &amp; Android</span></div>
+        <div class="dev">💻<b>Ordinateur</b><span>Windows &amp; Mac</span></div>
+        <div class="dev">⚡<b>Firestick</b><span>Amazon Fire TV</span></div>
+        <div class="dev">📦<b>Box Android</b><span>MAC / Formuler</span></div>
+        <div class="dev">📲<b>Tablette</b><span>iPad &amp; Android</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section>
+    <div class="container">
+      <div class="sec-head">
+        <h2 data-i="cmpTitle">Compare <span class="grad">les formules</span></h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fonction</th>
+              <th>Essentiel</th>
+              <th>Plus</th>
+              <th class="col-max">Max</th>
+              <th>Ultra</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Chaînes TV</td><td>+15 000</td><td>+25 000</td><td class="col-max">+35 000</td><td>+45 000</td></tr>
+            <tr><td>Films &amp; Séries</td><td>+200 000</td><td>+300 000</td><td class="col-max">+400 000</td><td>+500 000</td></tr>
+            <tr><td>HD / Full HD</td><td class="check">✓</td><td class="check">✓</td><td class="col-max check">✓</td><td class="check">✓</td></tr>
+            <tr><td>4K</td><td>—</td><td class="check">✓</td><td class="col-max check">✓</td><td class="check">✓</td></tr>
+            <tr><td>Guide TV (EPG)</td><td class="check">✓</td><td class="check">✓</td><td class="col-max check">✓</td><td class="check">✓</td></tr>
+            <tr><td>Assistance</td><td>7j/7</td><td>Prioritaire</td><td class="col-max">24h/24</td><td>Dédiée 24h/24</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Configurator -->
+  <section id="configurateur">
+    <div class="container cfg">
+      <div>
+        <h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0 0 10px;">
+          Le meilleur du streaming.<br><span class="grad">Configurez votre pack.</span>
+        </h2>
+        <p style="color:var(--muted);">Choisissez la formule, la durée et le nombre d'abonnements. Finalisation directe et instantanée sur WhatsApp.</p>
+      </div>
+      <div class="cfg-card">
+        <div class="step-lbl"><span class="step-num">1</span> Choisis ta formule</div>
+        <div class="opt-grid" id="cfgPlans"></div>
+
+        <div class="step-lbl"><span class="step-num">2</span> Choisis la durée</div>
+        <div class="opt-grid two" id="cfgDur">
+          <button type="button" class="opt active" data-dur="12" data-mult="1"><b>12 mois</b></button>
+          <button type="button" class="opt" data-dur="24" data-mult="1.8"><b>24 mois</b> (-10%)</button>
+        </div>
+
+        <div class="step-lbl"><span class="step-num">3</span> Nombre d'abonnements</div>
+        <div class="opt-grid two" id="cfgQty">
+          <button type="button" class="opt active" data-qty="1"><b>1 abonnement</b></button>
+          <button type="button" class="opt" data-qty="2"><b>2 abonnements</b></button>
+        </div>
+
+        <div class="total-box">
+          <div>
+            <div style="font-size:0.84rem;color:var(--muted);" id="cfgLine">Max · 12 mois · 1 abonnement</div>
+            <div class="total-val" id="cfgTotal">490 MAD</div>
+          </div>
+          <a class="btn btn-wa" id="cfgWaBtn" target="_blank" rel="noopener noreferrer">Commander sur WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-row">
+    <span>© 2026 STORE TV</span>
+    <span>100 % Commande WhatsApp</span>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">💬</a>
+
+<!-- Hidden Admin Modal (#admin-storetv or #adm) -->
+<div id="adm">
+  <div class="adm-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">Admin — STORE TV</h3>
+      <button class="icon-btn" id="admClose" type="button">✕</button>
+    </div>
+    <label style="font-size:0.85rem;font-weight:600;">Titre Hero</label>
+    <input id="admHero" style="margin-bottom:10px;">
+    <label style="font-size:0.85rem;font-weight:600;">Numéro WhatsApp (chiffres)</label>
+    <input id="admWa" style="margin-bottom:14px;">
+    <div id="admPrices"></div>
+  </div>
+</div>
+
+<script>
+  // Assemble international WhatsApp number without rendering it as plain text in the DOM
+  const WA_PARTS = ["212", "657", "410", "986"];
+  const WA_DEFAULT = WA_PARTS.join("");
+
+  const DEF = {
+    wa: WA_DEFAULT,
+    hero: "",
+    pr: { Essentiel: 290, Plus: 390, Max: 490, Ultra: 690 }
+  };
+
+  let D = (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem("stv_cfg") || "{}");
+      return { ...DEF, ...s, pr: { ...DEF.pr, ...(s.pr || {}) } };
+    } catch {
+      return JSON.parse(JSON.stringify(DEF));
+    }
+  })();
+  const save = () => { try { localStorage.setItem("stv_cfg", JSON.stringify(D)); } catch {} };
+
+  const RATES = { MAD: 1, EUR: 0.092, USD: 0.10 };
+  const PLANS = [
+    { id: "Essentiel", img: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=700&q=80", feats: ["+15 000 chaînes en direct", "+200 000 films et séries", "HD et Full HD", "Assistance 7j/7", "1 appareil connecté"] },
+    { id: "Plus",      img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=700&q=80", feats: ["+25 000 chaînes en direct", "+300 000 films et séries", "HD et Full HD", "Assistance prioritaire", "1 appareil connecté"] },
+    { id: "Max",       img: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=700&q=80", badge: "Recommandé", featured: true, feats: ["+35 000 chaînes en direct", "+400 000 films et séries", "Jusqu'en 4K", "Assistance 24h/24", "Essai gratuit 24h"] },
+    { id: "Ultra",     img: "https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=700&q=80", badge: "Meilleur choix", feats: ["+45 000 chaînes en direct", "+500 000 films et séries", "Jusqu'en 4K / Ultra", "Assistance dédiée 24h/24", "Essai gratuit 24h"] }
+  ];
+
+  const I18N = {
+    fr: {
+      dir: "ltr", navPlans: "Formules", navPrices: "Tarifs", navDev: "Appareils", navCfg: "Configurateur",
+      btnStart: "Commencer", btnTrial: "Essai gratuit 24h",
+      heroH1: "Les grands matchs en direct.", heroH2: "Vos films et séries à la demande.",
+      heroSub: "Avec STORE TV, retrouvez vos chaînes, films et séries sur Smart TV, téléphone, ordinateur ou box Android. Commande directe et rapide sur WhatsApp.",
+      ctaOffers: "Voir les offres →", ctaTrial: "Essai gratuit 24h",
+      tr1: "⚡ Installation rapide", tr2: "📺 Multi-appareils", tr3: "💬 Support WhatsApp",
+      c1: "Sport en direct", c1s: "Matchs et grands événements en direct.",
+      c2: "Films & séries", c2s: "Films, séries et docs à la demande.",
+      c3: "Jeunesse & anime", c3s: "Dessins animés et anime pour tous.",
+      c4: "Chaînes du monde", c4s: "France, monde arabe et international.",
+      trendTitle: "Les plus regardés", plansSub: "Des milliers de chaînes TV, films & séries, activation rapide via WhatsApp."
+    },
+    en: {
+      dir: "ltr", navPlans: "Plans", navPrices: "Pricing", navDev: "Devices", navCfg: "Builder",
+      btnStart: "Get started", btnTrial: "24h Free trial",
+      heroH1: "Live sports & big matches.", heroH2: "Your movies and series on demand.",
+      heroSub: "With STORE TV, stream channels, movies and series on Smart TV, phone, PC or Android box. Fast 100% WhatsApp ordering.",
+      ctaOffers: "View plans →", ctaTrial: "24h Free trial",
+      tr1: "⚡ Fast setup", tr2: "📺 Multi-device", tr3: "💬 WhatsApp support",
+      c1: "Live sports", c1s: "Matches and major events live.",
+      c2: "Movies & series", c2s: "On-demand films, shows and docs.",
+      c3: "Kids & anime", c3s: "Cartoons and anime for everyone.",
+      c4: "World channels", c4s: "France, Arabic world and global.",
+      trendTitle: "Most watched", plansSub: "Thousands of TV channels, movies & series, fast WhatsApp activation."
+    },
+    ar: {
+      dir: "rtl", navPlans: "الباقات", navPrices: "الأسعار", navDev: "الأجهزة", navCfg: "المكوّن",
+      btnStart: "ابدأ الآن", btnTrial: "تجربة مجانية 24س",
+      heroH1: "أهم المباريات مباشرة.", heroH2: "أفلامك ومسلسلاتك عند الطلب.",
+      heroSub: "مع STORE TV شاهد القنوات والأفلام والمسلسلات على التلفاز الذكي والهاتف والكمبيوتر. طلب مباشر عبر واتساب.",
+      ctaOffers: "عرض الباقات ←", ctaTrial: "تجربة مجانية 24س",
+      tr1: "⚡ تثبيت سريع", tr2: "📺 متعدد الأجهزة", tr3: "💬 دعم واتساب",
+      c1: "رياضة مباشرة", c1s: "مباريات وأحداث كبرى مباشرة.",
+      c2: "أفلام ومسلسلات", c2s: "مكتبة أفلام ومسلسلات حسب الطلب.",
+      c3: "أطفال وأنمي", c3s: "رسوم متحركة وأنمي للجميع.",
+      c4: "قنوات العالم", c4s: "العالم العربي وفرنسا ودولية.",
+      trendTitle: "الأكثر مشاهدة", plansSub: "آلاف القنوات والأفلام والمسلسلات مع تفعيل سريع عبر واتساب."
+    }
+  };
+
+  let lang = localStorage.getItem("stv_lang") || "fr";
+  let curr = "MAD", selPlan = "Max", selDur = 12, selMult = 1, selQty = 1;
+  const $ = id => document.getElementById(id);
+  const wa = msg => `https://wa.me/${D.wa}?text=${encodeURIComponent(msg)}`;
+  const fmt = mad => {
+    const v = (mad * RATES[curr]).toFixed(curr === "MAD" ? 0 : 2);
+    return `${v} ${curr}`;
+  };
+
+  function render() {
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = t.dir;
+    $("langSel").value = lang;
+    document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i]) el.textContent = t[el.dataset.i]; });
+    if (D.hero) $("heroTitle").textContent = D.hero;
+
+    const trialUrl = wa("Bonjour STORE TV, je souhaite un essai gratuit 24h.");
+    $("trialTop").href = trialUrl;
+    $("trialHero").href = trialUrl;
+    $("waFloat").href = wa("Bonjour STORE TV, je souhaite des informations sur vos abonnements IPTV.");
+
+    $("plansGrid").innerHTML = PLANS.map(p => `
+      <div class="plan ${p.featured ? "featured" : ""}">
+        <div class="plan-img"><img src="${p.img}" alt="${p.id}"></div>
+        <div class="plan-body">
+          <div class="plan-top">
+            <h3>${p.id}</h3>
+            ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+          </div>
+          <div class="price-pill">${fmt(D.pr[p.id])} <small>/ 12 mois</small></div>
+          <ul>${p.feats.map(f => `<li>${f}</li>`).join("")}</ul>
+          <a class="btn ${p.featured ? "btn-primary" : "btn-outline"} btn-sm" target="_blank" rel="noopener noreferrer"
+             href="${wa(`Bonjour STORE TV, je souhaite choisir la formule ${p.id} (12 mois) — ${fmt(D.pr[p.id])}.`)}">
+            Choisir ${p.id}
+          </a>
+        </div>
+      </div>
+    `).join("");
+
+    $("cfgPlans").innerHTML = PLANS.map(p => `
+      <button type="button" class="opt ${selPlan === p.id ? "active" : ""}" data-p="${p.id}">
+        <b>${p.id}</b>
+      </button>
+    `).join("");
+    $("cfgPlans").querySelectorAll(".opt").forEach(b => b.onclick = () => { selPlan = b.dataset.p; renderCfg(); });
+    renderCfg();
+  }
+
+  function renderCfg() {
+    $("cfgPlans").querySelectorAll(".opt").forEach(b => b.classList.toggle("active", b.dataset.p === selPlan));
+    const totalMad = Math.round(D.pr[selPlan] * selMult * selQty);
+    $("cfgLine").textContent = `${selPlan} · ${selDur} mois · ${selQty} abonnement(s)`;
+    $("cfgTotal").textContent = fmt(totalMad);
+    $("cfgWaBtn").href = wa(`Bonjour STORE TV, je souhaite commander :\n- Formule : ${selPlan}\n- Durée : ${selDur} mois\n- Quantité : ${selQty}\n- Total estimé : ${fmt(totalMad)}`);
+  }
+
+  $("cfgDur").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    $("cfgDur").querySelectorAll(".opt").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selDur = +b.dataset.dur; selMult = +b.dataset.mult; renderCfg();
+  });
+  $("cfgQty").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    $("cfgQty").querySelectorAll(".opt").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); selQty = +b.dataset.qty; renderCfg();
+  });
+  $("langSel").onchange = e => { lang = e.target.value; try { localStorage.setItem("stv_lang", lang); } catch {} render(); };
+  $("currSel").onchange = e => { curr = e.target.value; render(); };
+  $("themeBtn").onclick = () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    $("themeBtn").textContent = dark ? "🌙" : "☀️";
+  };
+
+  function checkAdm() {
+    if (["#admin-storetv", "#adm"].includes(location.hash)) {
+      $("admHero").value = D.hero;
+      $("admWa").value = D.wa;
+      $("admPrices").innerHTML = PLANS.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+          <b>${p.id} (MAD)</b>
+          <input type="number" min="0" data-pid="${p.id}" value="${D.pr[p.id]}" style="max-width:140px;">
+        </div>
+      `).join("");
+      $("admPrices").querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        D.pr[inp.dataset.pid] = +inp.value || 0; save(); render();
+      });
+      $("adm").classList.add("on");
+    }
+  }
+  $("admHero").oninput = e => { D.hero = e.target.value; save(); render(); };
+  $("admWa").oninput = e => { D.wa = e.target.value.replace(/\D/g, "") || DEF.wa; save(); render(); };
+  $("admClose").onclick = () => {
+    $("adm").classList.remove("on");
+    if (["#admin-storetv", "#adm"].includes(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  };
+  window.addEventListener("hashchange", checkAdm);
+
+  render();
+  checkAdm();
+</script>
+</body>
+</html>
